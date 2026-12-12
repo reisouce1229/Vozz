@@ -315,7 +315,7 @@
       <div class="logo">VC</div>
       <div>
         <h1 class="title">VoiceClone Studio</h1>
-        <p class="subtitle">App de Clonagem Voice-to-Voice</p>
+        <p class="subtitle">App de Clonagem de Voz</p>
       </div>
     </div>
     <div class="top-actions">
@@ -333,7 +333,7 @@
           <h2 class="card-title">1. Voz Alvo</h2>
           <span class="badge">10s–25s limpos</span>
         </div>
-        <p class="desc">Grave ou escolha o áudio de quem vai dar o timbre da voz.</p>
+        <p class="desc">Grave ou envie um áudio limpo de quem vai dar o timbre da voz.</p>
 
         <div class="btn-row">
           <button id="recTargetBtn" type="button" class="btn-violet">Gravar Voz</button>
@@ -363,7 +363,7 @@
           <h2 class="card-title">2. Sua Fala</h2>
           <span class="badge">O que será dito</span>
         </div>
-        <p class="desc">Grave ou escolha o áudio com a sua fala e entonação.</p>
+        <p class="desc">Grave ou envie o áudio com a sua fala e entonação.</p>
 
         <div class="btn-row">
           <button id="recSourceBtn" type="button" class="btn-sky">Gravar Fala</button>
@@ -529,12 +529,18 @@
       if (state.recorder) state.recorder.stop();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setStatus('Microfone bloqueado fora de HTTPS. Use "Enviar Áudio" ou abra pelo GitHub Pages.', 'err');
+        setStatus('Microfone bloqueado fora de HTTPS. Use "Enviar Áudio" ou abra pelo link do site.', 'err');
         return;
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
         const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
           .find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
 
@@ -577,11 +583,11 @@
             const ext = type.includes('mp4') ? 'm4a' : 'webm';
             const blob = new Blob(chunks, { type });
             bindAudioSlot(slot, blob, `${slot}_${Date.now().toString().slice(-4)}.${ext}`);
-            setStatus('Gravação concluída!', 'ok');
+            setStatus('Gravação concluída! Confira no player ou envie um arquivo do gravador.', 'ok');
           }
         };
 
-        recorder.start();
+        recorder.start(250);
       } catch (err) {
         setStatus('Permissão do microfone negada. Use "Enviar Áudio".', 'err');
       }
@@ -594,7 +600,7 @@
       const file = e.target.files?.[0];
       if (file) {
         bindAudioSlot('target', file, file.name);
-        setStatus('Voz Alvo carregada.', 'ok');
+        setStatus('Voz Alvo enviada e carregada.', 'ok');
       }
       e.target.value = '';
     });
@@ -603,7 +609,7 @@
       const file = e.target.files?.[0];
       if (file) {
         bindAudioSlot('source', file, file.name);
-        setStatus('Sua Fala carregada.', 'ok');
+        setStatus('Sua Fala enviada e carregada.', 'ok');
       }
       e.target.value = '';
     });
@@ -767,12 +773,10 @@
 
       let audioUrl = null;
       try {
-        // Assinatura Seed-VC V2
         audioUrl = await callSeedVcEndpoint(baseUrl, 'predict', [
           srcFile, refFile, 30, 1.0, 0.0, 0.7, 0.9, 1.0, 1.2, false, false
         ]);
       } catch (_) {
-        // Fallback assinatura Seed-VC V1
         audioUrl = await callSeedVcEndpoint(baseUrl, 'predict_1', [
           srcFile, refFile, 25, 1.0, 0.7, 0, true, false
         ]);
@@ -814,7 +818,7 @@
         $('downloadBtn').download = `voz_clonada.${rendered.ext}`;
         $('resultSection').classList.remove('hidden');
         $('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        setStatus('Clonagem concluída! Aperte play abaixo para ouvir.', 'ok');
+        setStatus('Resultado pronto! Aperte play ou toque em Baixar Áudio.', 'ok');
       } catch (err) {
         setStatus(`Erro na IA: ${err.message}. Tente novamente ou verifique se o Space está em fila.`, 'err');
       } finally {
@@ -833,7 +837,8 @@
           return;
         } catch (_) {}
       }
-      setStatus('Toque em "Baixar Áudio" para salvar no celular ou enviar no WhatsApp.', 'ok');
+      $('downloadBtn').click();
+      setStatus('Download iniciado. Confira a pasta Downloads do celular.', 'ok');
     });
   </script>
 </body>
