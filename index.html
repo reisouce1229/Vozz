@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6366f1" />
+  <title>VoiceClone Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --card-2: #1b2232;
+      --border: #283349;
+      --text: #f3f6fb;
+      --muted: #9aa6bc;
+      --primary: #6366f1;
+      --violet: #8b5cf6;
+      --sky: #0ea5e9;
+      --ok: #10b981;
+      --err: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 48px 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button, .file-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    button:active, .file-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-violet {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #fff;
+    }
+
+    .btn-sky {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: #fff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      padding: 14px;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #052016;
+      font-weight: 700;
+    }
+
+    .btn-rec {
+      background: var(--err) !important;
+      border-color: var(--err) !important;
+      color: #fff !important;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    input[type="url"], input[type="range"] {
+      width: 100%;
+    }
+
+    input[type="url"] {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .fname {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    audio {
+      width: 100%;
+      height: 38px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .status-ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .status-err {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">VC</div>
+      <div>
+        <h1 class="title">VoiceClone Studio</h1>
+        <p class="subtitle">App de Clonagem Voice-to-Voice</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="installAppBtn" type="button" class="btn-mini btn-ok hidden">Instalar App</button>
+      <span id="modeBadge" class="badge badge-ok">IA Gradio</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <div class="grid-2">
+      <!-- 1. VOZ ALVO -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">1. Voz Alvo</h2>
+          <span class="badge">10s–25s limpos</span>
+        </div>
+        <p class="desc">Grave ou escolha o áudio de quem vai dar o timbre da voz.</p>
+
+        <div class="btn-row">
+          <button id="recTargetBtn" type="button" class="btn-violet">Gravar Voz</button>
+          <label class="file-btn">
+            Enviar Áudio
+            <input id="fileTargetInput" type="file" accept="audio/*" />
+          </label>
+        </div>
+
+        <div id="targetRecBar" class="status hidden">Gravando Voz Alvo... <strong id="targetTimer">00:00</strong></div>
+
+        <div class="box">
+          <div id="targetEmpty" class="empty">Nenhum áudio carregado</div>
+          <div id="targetBox" class="hidden">
+            <div class="meta-row">
+              <span id="targetFileLabel" class="fname">voz_alvo.wav</span>
+              <button id="clearTargetBtn" type="button" class="btn-mini">Limpar</button>
+            </div>
+            <audio id="targetPlayer" controls></audio>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SUA FALA -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">2. Sua Fala</h2>
+          <span class="badge">O que será dito</span>
+        </div>
+        <p class="desc">Grave ou escolha o áudio com a sua fala e entonação.</p>
+
+        <div class="btn-row">
+          <button id="recSourceBtn" type="button" class="btn-sky">Gravar Fala</button>
+          <label class="file-btn">
+            Enviar Áudio
+            <input id="fileSourceInput" type="file" accept="audio/*" />
+          </label>
+        </div>
+
+        <div id="sourceRecBar" class="status hidden">Gravando Sua Fala... <strong id="sourceTimer">00:00</strong></div>
+
+        <div class="box">
+          <div id="sourceEmpty" class="empty">Nenhum áudio carregado</div>
+          <div id="sourceBox" class="hidden">
+            <div class="meta-row">
+              <span id="sourceFileLabel" class="fname">minha_fala.wav</span>
+              <button id="clearSourceBtn" type="button" class="btn-mini">Limpar</button>
+            </div>
+            <audio id="sourcePlayer" controls></audio>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. MOTOR DE CLONAGEM -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">3. Motor de Clonagem IA</h2>
+      </div>
+
+      <div class="btn-row">
+        <button id="remoteModeBtn" type="button" class="btn-ok">Clonagem IA (Seed-VC)</button>
+        <button id="localModeBtn" type="button">Ajuste Local (Offline)</button>
+      </div>
+
+      <div id="gradioConfig" class="box">
+        <label for="gradioUrl" class="desc">Servidor IA ativo (Space Hugging Face ou link .gradio.live):</label>
+        <div class="btn-row" style="grid-template-columns: 1fr auto;">
+          <input id="gradioUrl" type="url" placeholder="https://plachta-seed-vc.hf.space" />
+          <button id="saveGradioBtn" type="button" class="btn-ok">Salvar</button>
+        </div>
+      </div>
+
+      <div id="localPitchBox" class="box hidden">
+        <div class="row-between">
+          <label for="pitchInput">Tom Offline (Semitons)</label>
+          <strong id="pitchValue">0 st</strong>
+        </div>
+        <input id="pitchInput" type="range" min="-12" max="12" step="1" value="0" />
+        <div class="presets">
+          <button type="button" class="btn-mini preset-btn" data-pitch="-4">Grave (-4)</button>
+          <button type="button" class="btn-mini preset-btn" data-pitch="0">Normal (0)</button>
+          <button type="button" class="btn-mini preset-btn" data-pitch="4">Agudo (+4)</button>
+        </div>
+      </div>
+
+      <button id="generateBtn" type="button" class="btn-primary">Clonar Voz Agora</button>
+      <div id="statusBox" class="status hidden"></div>
+    </section>
+
+    <!-- 4. RESULTADO -->
+    <section id="resultSection" class="card hidden">
+      <div class="card-head">
+        <h2 class="card-title">4. Resultado Clonado</h2>
+        <span class="badge badge-ok">Pronto</span>
+      </div>
+      <audio id="resultPlayer" controls></audio>
+      <div class="btn-row">
+        <a id="downloadBtn" download="voz_clonada.wav" class="file-btn btn-ok">Baixar Áudio</a>
+        <button id="shareBtn" type="button">Compartilhar</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installAppBtn').classList.remove('hidden');
+    });
+
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installAppBtn').classList.add('hidden');
+    });
+
+    const DEFAULT_SPACE = 'https://plachta-seed-vc.hf.space';
+    const state = {
+      targetBlob: null,
+      targetUrl: null,
+      sourceBlob: null,
+      sourceUrl: null,
+      resultBlob: null,
+      resultUrl: null,
+      pitch: 0,
+      mode: 'remote',
+      gradioUrl: localStorage.getItem('vc_gradio_url') || DEFAULT_SPACE,
+      recorder: null,
+      recSlot: null,
+      recInterval: null,
+      recSeconds: 0
+    };
+
+    const $ = (id) => document.getElementById(id);
+    $('gradioUrl').value = state.gradioUrl;
+
+    function setStatus(text, type = '') {
+      const el = $('statusBox');
+      el.textContent = text;
+      el.className = 'status ' + (type === 'ok' ? 'status-ok' : type === 'err' ? 'status-err' : '');
+      el.classList.remove('hidden');
+    }
+
+    function fmt(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function bindAudioSlot(slot, blob, name) {
+      const isTarget = slot === 'target';
+      if (isTarget) {
+        if (state.targetUrl) URL.revokeObjectURL(state.targetUrl);
+        state.targetBlob = blob;
+        state.targetUrl = blob ? URL.createObjectURL(blob) : null;
+        $('targetEmpty').classList.toggle('hidden', !!blob);
+        $('targetBox').classList.toggle('hidden', !blob);
+        if (blob) {
+          $('targetFileLabel').textContent = name || 'voz_alvo.audio';
+          $('targetPlayer').src = state.targetUrl;
+        } else {
+          $('targetPlayer').src = '';
+        }
+      } else {
+        if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+        state.sourceBlob = blob;
+        state.sourceUrl = blob ? URL.createObjectURL(blob) : null;
+        $('sourceEmpty').classList.toggle('hidden', !!blob);
+        $('sourceBox').classList.toggle('hidden', !blob);
+        if (blob) {
+          $('sourceFileLabel').textContent = name || 'minha_fala.audio';
+          $('sourcePlayer').src = state.sourceUrl;
+        } else {
+          $('sourcePlayer').src = '';
+        }
+      }
+    }
+
+    async function toggleRecord(slot) {
+      if (state.recorder && state.recSlot === slot) {
+        state.recorder.stop();
+        return;
+      }
+      if (state.recorder) state.recorder.stop();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus('Microfone bloqueado fora de HTTPS. Use "Enviar Áudio" ou abra pelo GitHub Pages.', 'err');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']
+          .find((t) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(t)) || '';
+
+        const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        const chunks = [];
+        const isTarget = slot === 'target';
+        const btn = $(isTarget ? 'recTargetBtn' : 'recSourceBtn');
+        const bar = $(isTarget ? 'targetRecBar' : 'sourceRecBar');
+        const timer = $(isTarget ? 'targetTimer' : 'sourceTimer');
+        const idleText = isTarget ? 'Gravar Voz' : 'Gravar Fala';
+
+        state.recorder = recorder;
+        state.recSlot = slot;
+        state.recSeconds = 0;
+        timer.textContent = '00:00';
+        bar.classList.remove('hidden');
+        btn.classList.add('btn-rec');
+        btn.textContent = 'Parar';
+
+        state.recInterval = setInterval(() => {
+          state.recSeconds += 1;
+          timer.textContent = fmt(state.recSeconds);
+        }, 1000);
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          clearInterval(state.recInterval);
+          stream.getTracks().forEach((t) => t.stop());
+          bar.classList.add('hidden');
+          btn.classList.remove('btn-rec');
+          btn.textContent = idleText;
+          state.recorder = null;
+          state.recSlot = null;
+
+          if (chunks.length) {
+            const type = recorder.mimeType || 'audio/webm';
+            const ext = type.includes('mp4') ? 'm4a' : 'webm';
+            const blob = new Blob(chunks, { type });
+            bindAudioSlot(slot, blob, `${slot}_${Date.now().toString().slice(-4)}.${ext}`);
+            setStatus('Gravação concluída!', 'ok');
+          }
+        };
+
+        recorder.start();
+      } catch (err) {
+        setStatus('Permissão do microfone negada. Use "Enviar Áudio".', 'err');
+      }
+    }
+
+    $('recTargetBtn').addEventListener('click', () => toggleRecord('target'));
+    $('recSourceBtn').addEventListener('click', () => toggleRecord('source'));
+
+    $('fileTargetInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        bindAudioSlot('target', file, file.name);
+        setStatus('Voz Alvo carregada.', 'ok');
+      }
+      e.target.value = '';
+    });
+
+    $('fileSourceInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        bindAudioSlot('source', file, file.name);
+        setStatus('Sua Fala carregada.', 'ok');
+      }
+      e.target.value = '';
+    });
+
+    $('clearTargetBtn').addEventListener('click', () => bindAudioSlot('target', null, ''));
+    $('clearSourceBtn').addEventListener('click', () => bindAudioSlot('source', null, ''));
+
+    function updatePitch(val) {
+      state.pitch = Number(val) || 0;
+      $('pitchInput').value = state.pitch;
+      $('pitchValue').textContent = `${state.pitch > 0 ? '+' : ''}${state.pitch} st`;
+    }
+
+    $('pitchInput').addEventListener('input', (e) => updatePitch(e.target.value));
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => updatePitch(btn.dataset.pitch));
+    });
+
+    function setMode(mode) {
+      state.mode = mode;
+      const isRemote = mode === 'remote';
+      $('gradioConfig').classList.toggle('hidden', !isRemote);
+      $('localPitchBox').classList.toggle('hidden', isRemote);
+      $('remoteModeBtn').classList.toggle('btn-ok', isRemote);
+      $('localModeBtn').classList.toggle('btn-ok', !isRemote);
+      $('modeBadge').textContent = isRemote ? 'IA Gradio' : 'Local';
+      $('modeBadge').className = 'badge ' + (isRemote ? 'badge-ok' : '');
+    }
+
+    $('remoteModeBtn').addEventListener('click', () => setMode('remote'));
+    $('localModeBtn').addEventListener('click', () => setMode('local'));
+
+    $('saveGradioBtn').addEventListener('click', () => {
+      const url = $('gradioUrl').value.trim().replace(/\/+$/, '');
+      if (!url.startsWith('http')) {
+        setStatus('Digite uma URL válida começando com https://', 'err');
+        return;
+      }
+      state.gradioUrl = url;
+      localStorage.setItem('vc_gradio_url', url);
+      setMode('remote');
+      setStatus('Servidor IA salvo!', 'ok');
+    });
+
+    function encodeWav(audioBuffer) {
+      const chData = audioBuffer.getChannelData(0);
+      const buffer = new ArrayBuffer(44 + chData.length * 2);
+      const view = new DataView(buffer);
+      const write = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+      write(0, 'RIFF');
+      view.setUint32(4, 36 + chData.length * 2, true);
+      write(8, 'WAVE');
+      write(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, audioBuffer.sampleRate, true);
+      view.setUint32(28, audioBuffer.sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      write(36, 'data');
+      view.setUint32(40, chData.length * 2, true);
+      let pos = 44;
+      for (let i = 0; i < chData.length; i++) {
+        const sample = Math.max(-1, Math.min(1, chData[i]));
+        view.setInt16(pos, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+        pos += 2;
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function renderLocalAudio(blob, pitchSemitones) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!AudioCtx || !OfflineCtx) return { blob, ext: 'webm' };
+
+        const ctx = new AudioCtx();
+        const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+        await ctx.close();
+
+        const ratio = Math.pow(2, pitchSemitones / 12);
+        const length = Math.max(1, Math.floor(decoded.length / ratio));
+        const offline = new OfflineCtx(1, length, decoded.sampleRate);
+        const src = offline.createBufferSource();
+        src.buffer = decoded;
+        src.playbackRate.value = ratio;
+        src.connect(offline.destination);
+        src.start(0);
+
+        const rendered = await offline.startRendering();
+        return { blob: encodeWav(rendered), ext: 'wav' };
+      } catch (_) {
+        return { blob, ext: blob.type.includes('mp4') ? 'm4a' : 'webm' };
+      }
+    }
+
+    async function callSeedVcEndpoint(baseUrl, endpoint, payloadData) {
+      const start = await fetch(`${baseUrl}/gradio_api/call/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: payloadData })
+      });
+      if (!start.ok) throw new Error(`HTTP ${start.status}`);
+      const { event_id } = await start.json();
+
+      const stream = await fetch(`${baseUrl}/gradio_api/call/${endpoint}/${event_id}`);
+      const reader = stream.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let audioUrl = null;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const raw = line.slice(6).trim();
+            if (!raw || raw === 'null') continue;
+            try {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) {
+                for (let i = parsed.length - 1; i >= 0; i--) {
+                  const item = Array.isArray(parsed[i]) ? parsed[i][0] : parsed[i];
+                  if (item && (item.url || item.path)) {
+                    audioUrl = item.url || `${baseUrl}/gradio_api/file=${item.path}`;
+                    break;
+                  }
+                }
+              }
+            } catch (_) {}
+          }
+        }
+      }
+      if (!audioUrl) throw new Error('Sem retorno de áudio');
+      return audioUrl;
+    }
+
+    async function renderGradioAudio(baseUrl, targetBlob, sourceBlob) {
+      const uploadOne = async (b, name) => {
+        const fd = new FormData();
+        fd.append('files', b, name);
+        const res = await fetch(`${baseUrl}/gradio_api/upload`, { method: 'POST', body: fd });
+        if (!res.ok) throw new Error(`Falha no upload (${res.status}). Verifique se o servidor está ativo.`);
+        const data = await res.json();
+        return data[0];
+      };
+
+      const [srcPath, refPath] = await Promise.all([
+        uploadOne(sourceBlob, 'source.wav'),
+        uploadOne(targetBlob, 'target.wav')
+      ]);
+
+      const srcFile = { path: srcPath, meta: { _type: 'gradio.FileData' } };
+      const refFile = { path: refPath, meta: { _type: 'gradio.FileData' } };
+
+      let audioUrl = null;
+      try {
+        // Assinatura Seed-VC V2
+        audioUrl = await callSeedVcEndpoint(baseUrl, 'predict', [
+          srcFile, refFile, 30, 1.0, 0.0, 0.7, 0.9, 1.0, 1.2, false, false
+        ]);
+      } catch (_) {
+        // Fallback assinatura Seed-VC V1
+        audioUrl = await callSeedVcEndpoint(baseUrl, 'predict_1', [
+          srcFile, refFile, 25, 1.0, 0.7, 0, true, false
+        ]);
+      }
+
+      const outResp = await fetch(audioUrl);
+      if (!outResp.ok) throw new Error('Falha ao baixar o áudio clonado.');
+      return { blob: await outResp.blob(), ext: 'wav' };
+    }
+
+    $('generateBtn').addEventListener('click', async () => {
+      if (!state.sourceBlob) {
+        setStatus('Grave ou envie "Sua Fala" primeiro.', 'err');
+        return;
+      }
+
+      $('generateBtn').disabled = true;
+      setStatus('Processando clonagem de voz... Aguarde alguns segundos.');
+
+      try {
+        let rendered;
+        if (state.mode === 'remote') {
+          const url = $('gradioUrl').value.trim().replace(/\/+$/, '');
+          if (!url) throw new Error('Informe a URL do servidor Gradio.');
+          if (!state.targetBlob) throw new Error('Grave ou envie a "Voz Alvo" para clonar o timbre.');
+          state.gradioUrl = url;
+          localStorage.setItem('vc_gradio_url', url);
+          rendered = await renderGradioAudio(url, state.targetBlob, state.sourceBlob);
+        } else {
+          rendered = await renderLocalAudio(state.sourceBlob, state.pitch);
+        }
+
+        if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+        state.resultBlob = rendered.blob;
+        state.resultUrl = URL.createObjectURL(rendered.blob);
+
+        $('resultPlayer').src = state.resultUrl;
+        $('downloadBtn').href = state.resultUrl;
+        $('downloadBtn').download = `voz_clonada.${rendered.ext}`;
+        $('resultSection').classList.remove('hidden');
+        $('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setStatus('Clonagem concluída! Aperte play abaixo para ouvir.', 'ok');
+      } catch (err) {
+        setStatus(`Erro na IA: ${err.message}. Tente novamente ou verifique se o Space está em fila.`, 'err');
+      } finally {
+        $('generateBtn').disabled = false;
+      }
+    });
+
+    $('shareBtn').addEventListener('click', async () => {
+      if (!state.resultBlob) return;
+      const ext = $('downloadBtn').download.split('.').pop() || 'wav';
+      const file = new File([state.resultBlob], `voz_clonada.${ext}`, { type: state.resultBlob.type || 'audio/wav' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Voz Clonada' });
+          return;
+        } catch (_) {}
+      }
+      setStatus('Toque em "Baixar Áudio" para salvar no celular ou enviar no WhatsApp.', 'ok');
+    });
+  </script>
+</body>
+</html>
