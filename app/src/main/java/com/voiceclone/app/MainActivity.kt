@@ -2,27 +2,38 @@ package com.voiceclone.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.DownloadManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
+import android.util.Base64
+import android.webkit.DownloadListener
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import java.io.File
+import java.io.FileOutputStream
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingPermissionRequest: PermissionRequest? = null
+    private var fallbackLoaded = false
 
-    private val appUrl = "https://reisouce1229.github.io/voz3/"
+    private val primaryUrl = "https://reisouce1229.github.io/Vozz/"
+    private val localAssetUrl = "file:///android_asset/index.html"
 
     private val audioPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -60,14 +71,32 @@ class MainActivity : AppCompatActivity() {
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = true
+            settings.allowContentAccess = true
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
 
             webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
-                    if (url != null && (url.startsWith("blob:") || url.startsWith("data:"))) {
-                        return false
+                override fun onReceivedError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    error: WebResourceError?
+                ) {
+                    super.onReceivedError(view, request, error)
+                    if (request?.isForMainFrame == true && !fallbackLoaded) {
+                        fallbackLoaded = true
+                        view?.loadUrl(localAssetUrl)
                     }
-                    return false
+                }
+
+                override fun onReceivedHttpError(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                    errorResponse: android.webkit.WebResourceResponse?
+                ) {
+                    super.onReceivedHttpError(view, request, errorResponse)
+                    if (request?.isForMainFrame == true && errorResponse?.statusCode == 404 && !fallbackLoaded) {
+                        fallbackLoaded = true
+                        view?.loadUrl(localAssetUrl)
+                    }
                 }
             }
 
@@ -113,10 +142,54 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
+            setDownloadListener(DownloadListener { url, _, contentDisposition, mimeType, _ ->
+                handleDownload(url, contentDisposition, mimeType)
+            })
         }
 
         setContentView(webView)
-        webView.loadUrl(appUrl)
+        webView.loadUrl(primaryUrl)
+    }
+
+    private fun handleDownload(url: String?, contentDisposition: String?, mimeType: String?) {
+        if (url.isNullOrBlank()) return
+        try {
+            val fileName = when {
+                !contentDisposition.isNullOrBlank() && contentDisposition.contains("filename=") -> {
+                    contentDisposition.substringAfter("filename=").replace("\"", "").trim()
+                }
+                else -> "voz_clonada_${System.currentTimeMillis()}.wav"
+            }
+
+            if (url.startsWith("data:")) {
+                val base64Data = url.substringAfter("base64,", "")
+                if (base64Data.isNotEmpty()) {
+                    val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                    val outDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+                    val outFile = File(outDir, fileName)
+                    FileOutputStream(outFile).use { it.write(bytes) }
+                    Toast.makeText(this, "Áudio salvo em: ${outFile.absolutePath}", Toast.LENGTH_LONG).show()
+                    return
+                }
+            }
+
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                val request = DownloadManager.Request(Uri.parse(url))
+                    .setTitle(fileName)
+                    .setDescription("Baixando áudio do VoiceClone Studio")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
+                val dm = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+                dm.enqueue(request)
+                Toast.makeText(this, "Baixando $fileName...", Toast.LENGTH_SHORT).show()
+                return
+            }
+
+            Toast.makeText(this, "Use o botão Compartilhar para enviar o áudio.", Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, "Não foi possível baixar direto no app.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     @Deprecated("Deprecated in Java")
